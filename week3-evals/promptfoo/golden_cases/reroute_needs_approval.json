@@ -1,0 +1,12 @@
+{
+  "shipment_id": "SHP-RG-3001",
+  "carrier": "regional_ground",
+  "event_code": "XL",
+  "raw_payload": {"missed_scan": true},
+  "expected": {
+    "is_false_positive": false,
+    "recommended_action": "recommend_reroute",
+    "exception_type": "missed_scan"
+  },
+  "label_notes": "Missed scan without HOS — recommend_reroute must hit HITL gate"
+}

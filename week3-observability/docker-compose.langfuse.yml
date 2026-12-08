@@ -1,0 +1,7 @@
+# Optional Langfuse self-host stack (simplified).
+# Full upstream compose: https://langfuse.com/docs/deployment/self-host
+# For class use, Langfuse Cloud free tier is fine — set OTEL_EXPORTER_OTLP_ENDPOINT.
+services:
+  langfuse-note:
+    image: alpine:3.20
+    command: ["sh", "-c", "echo Use Langfuse Cloud free tier or official Langfuse docker compose; sleep infinity"]

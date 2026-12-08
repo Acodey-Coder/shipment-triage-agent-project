@@ -1,0 +1,15 @@
+{
+  "shipment_id": "SHP-RG-3001",
+  "carrier": "regional_ground",
+  "event_code": "XL",
+  "raw_payload": {
+    "auto": true,
+    "i": 6
+  },
+  "expected": {
+    "is_false_positive": false,
+    "recommended_action": "recommend_reroute",
+    "exception_type": "missed_scan"
+  },
+  "label_notes": "Auto-generated golden case #6"
+}

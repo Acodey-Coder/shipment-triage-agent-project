@@ -1,0 +1,12 @@
+{
+  "shipment_id": "SHP-DHL-CASCADE",
+  "carrier": "dhl",
+  "event_code": "XL",
+  "raw_payload": {},
+  "expected": {
+    "is_false_positive": true,
+    "recommended_action": "no_action",
+    "exception_type": "other"
+  },
+  "label_notes": "Cascade: prior recommend_reroute created scan gap — must NOT re-trigger reroute"
+}

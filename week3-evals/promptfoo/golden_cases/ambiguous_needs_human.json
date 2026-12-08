@@ -1,0 +1,15 @@
+{
+  "shipment_id": "SHP-DHL-AMBIG",
+  "carrier": "dhl",
+  "event_code": "AD",
+  "raw_payload": {
+    "source": "edi214",
+    "notes": "ETA updated — reason unclear"
+  },
+  "expected": {
+    "is_false_positive": false,
+    "recommended_action": "needs_human_review",
+    "exception_type": "other"
+  },
+  "label_notes": "Ambiguous AD with no congestion/HOS/cascade signals — needs_human_review is correct, not a cop-out"
+}

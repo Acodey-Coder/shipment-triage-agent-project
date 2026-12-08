@@ -1,0 +1,15 @@
+{
+  "shipment_id": "SHP-MAE-2001",
+  "carrier": "maersk",
+  "event_code": "XL",
+  "raw_payload": {
+    "auto": true,
+    "i": 16
+  },
+  "expected": {
+    "is_false_positive": true,
+    "recommended_action": "notify_customer",
+    "exception_type": "carrier_delay"
+  },
+  "label_notes": "Auto-generated golden case #16"
+}

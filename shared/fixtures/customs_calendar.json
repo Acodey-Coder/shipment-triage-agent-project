@@ -1,0 +1,37 @@
+{
+  "US|2026-11-11": {
+    "is_holiday": true,
+    "known_delay_window": true,
+    "note": "Veterans Day — US customs processing backlog common"
+  },
+  "US|2026-12-25": {
+    "is_holiday": true,
+    "known_delay_window": true,
+    "note": "Christmas Day"
+  },
+  "CN|2026-02-09": {
+    "is_holiday": true,
+    "known_delay_window": true,
+    "note": "Lunar New Year period — extended delay windows"
+  },
+  "CN|2026-02-10": {
+    "is_holiday": true,
+    "known_delay_window": true,
+    "note": "Lunar New Year period"
+  },
+  "DE|2026-10-03": {
+    "is_holiday": true,
+    "known_delay_window": true,
+    "note": "German Unity Day"
+  },
+  "NL|2026-10-20": {
+    "is_holiday": false,
+    "known_delay_window": false,
+    "note": "Normal processing day"
+  },
+  "BE|2026-11-12": {
+    "is_holiday": false,
+    "known_delay_window": false,
+    "note": "Normal processing day"
+  }
+}

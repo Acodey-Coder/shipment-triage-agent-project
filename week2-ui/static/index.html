@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shipment Lab — Week 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand-block">
+      <p class="brand">Shipment Lab</p>
+      <p class="tagline">Week 2 · LangGraph multi-agent triage &amp; MCP tools</p>
+    </div>
+    <div class="status-chip" id="healthChip">connecting…</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="langgraph" role="tab" aria-selected="true">LangGraph</button>
+    <button class="tab" data-tab="mcp" role="tab" aria-selected="false">MCP tools</button>
+  </nav>
+
+  <main>
+    <!-- LANGGRAPH -->
+    <section id="panel-langgraph" class="panel active" role="tabpanel">
+      <div class="layout-two">
+        <aside class="rail">
+          <h2>Demo events</h2>
+          <p class="hint">Pick a scenario. Reroute will pause for human approval in the browser.</p>
+          <div id="demoList" class="demo-list"></div>
+
+          <details class="custom-box">
+            <summary>Custom event</summary>
+            <label>Shipment ID<input id="customShip" value="SHP-DHL-1001" /></label>
+            <label>Carrier
+              <select id="customCarrier">
+                <option value="dhl">dhl</option>
+                <option value="maersk">maersk</option>
+                <option value="regional_ground">regional_ground</option>
+              </select>
+            </label>
+            <label>Event code<input id="customCode" value="HE" /></label>
+            <button type="button" class="btn secondary" id="runCustom">Run custom</button>
+          </details>
+        </aside>
+
+        <div class="stage">
+          <div class="stage-head">
+            <h2 id="stageTitle">Select a demo</h2>
+            <p id="stageBlurb" class="hint">Results and HITL controls appear here.</p>
+          </div>
+
+          <div id="hitlBanner" class="hitl hidden">
+            <div>
+              <strong>Human approval required</strong>
+              <p id="hitlMsg">recommend_reroute is waiting on your decision.</p>
+              <p class="mono" id="hitlThread"></p>
+            </div>
+            <div class="hitl-actions">
+              <button type="button" class="btn approve" id="btnApprove">Approve</button>
+              <button type="button" class="btn reject" id="btnReject">Reject</button>
+            </div>
+          </div>
+
+          <div class="cards-row">
+            <article class="result-card">
+              <h3>Triage result</h3>
+              <pre id="triageOut" class="json-out">—</pre>
+            </article>
+            <article class="result-card">
+              <h3>Carrier findings</h3>
+              <pre id="findingsOut" class="json-out">—</pre>
+            </article>
+          </div>
+
+          <div class="flow-strip" id="flowStrip" aria-label="Graph flow">
+            <span data-node="route">route</span>
+            <span class="arrow">→</span>
+            <span data-node="specialist">carrier specialist</span>
+            <span class="arrow">→</span>
+            <span data-node="hitl">human_approval</span>
+            <span class="arrow">→</span>
+            <span data-node="end">end</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MCP -->
+    <section id="panel-mcp" class="panel" role="tabpanel" hidden>
+      <div class="layout-two">
+        <aside class="rail">
+          <h2>Auth</h2>
+          <p class="hint">MCP HTTP requires a Bearer token (curriculum: never ship unauthenticated).</p>
+          <label>Token
+            <input id="mcpToken" type="password" value="dev-token-shipment-read" autocomplete="off" />
+          </label>
+          <button type="button" class="btn secondary" id="btnShowToken">Show / hide</button>
+          <p class="mono tiny" id="mcpAuthMeta"></p>
+
+          <h2 class="mt">Tools</h2>
+          <div class="tool-form">
+            <label>Tool
+              <select id="mcpTool">
+                <option value="get_shipment_history">get_shipment_history</option>
+                <option value="check_customs_calendar">check_customs_calendar</option>
+              </select>
+            </label>
+            <div id="argsHistory">
+              <label>shipment_id
+                <select id="mcpShipment"></select>
+              </label>
+            </div>
+            <div id="argsCalendar" class="hidden">
+              <label>country_code<input id="mcpCountry" value="US" maxlength="2" /></label>
+              <label>date<input id="mcpDate" type="date" value="2026-11-11" /></label>
+            </div>
+            <button type="button" class="btn primary" id="btnCallTool">Call tool</button>
+          </div>
+
+          <h2 class="mt">Resources</h2>
+          <div id="resourceList" class="resource-list"></div>
+        </aside>
+
+        <div class="stage">
+          <div class="stage-head">
+            <h2>MCP response</h2>
+            <p class="hint">Tools = actions · Resources = read-only scorecards</p>
+          </div>
+          <article class="result-card wide">
+            <h3 id="mcpOutTitle">Output</h3>
+            <pre id="mcpOut" class="json-out">Authenticate, then call a tool or open a scorecard.</pre>
+          </article>
+          <article class="result-card wide">
+            <h3>Tool schemas</h3>
+            <pre id="mcpSchemas" class="json-out">—</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Offline-friendly · MemorySaver by default · set USE_MEMORY_CHECKPOINTER=0 for Postgres</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

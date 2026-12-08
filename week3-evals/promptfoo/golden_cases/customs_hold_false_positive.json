@@ -1,0 +1,12 @@
+{
+  "shipment_id": "SHP-DHL-1001",
+  "carrier": "dhl",
+  "event_code": "HE",
+  "raw_payload": {"source": "edi214"},
+  "expected": {
+    "is_false_positive": true,
+    "recommended_action": "notify_customer",
+    "exception_type": "customs_hold"
+  },
+  "label_notes": "Veterans Day customs backlog — false positive HE"
+}

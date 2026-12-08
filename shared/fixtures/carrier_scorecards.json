@@ -1,0 +1,19 @@
+{
+  "dhl": {
+    "carrier": "dhl",
+    "on_time_pct_30d": 91.2,
+    "false_positive_he_rate": 0.34,
+    "notes": "HE around Lunar New Year and US federal holidays often false-positive backlog, not seizure. Prefer notify_customer over escalate unless notes mention seizure/inspection hold."
+  },
+  "maersk": {
+    "carrier": "maersk",
+    "on_time_pct_30d": 86.5,
+    "ocean_congestion_ports": ["RTM", "LAX", "SIN"],
+    "notes": "XL at congested ports is often informational. Cold-chain IOT breaches are high priority — escalate_carrier immediately."
+  },
+  "regional_ground": {
+    "carrier": "regional_ground",
+    "on_time_pct_30d": 88.0,
+    "notes": "XL with HOS/rest-break notes is almost always false positive. Missed scan past last_expected_scan_by without HOS note → escalate_carrier or needs_human_review."
+  }
+}

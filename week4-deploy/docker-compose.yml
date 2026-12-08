@@ -1,0 +1,65 @@
+# Week 4 Build 8 — app + postgres (+ optional langfuse note)
+# Kill-and-resume proof:
+#   docker compose up -d --build
+#   curl -X POST .../v1/triage  (reroute event → paused)
+#   docker compose restart app
+#   curl -X POST .../v1/triage/resume  (same thread_id)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agentdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agentdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ..
+      dockerfile: week4-deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      POSTGRES_URI: postgresql://agent:agent@postgres:5432/agentdb
+      USE_MEMORY_CHECKPOINTER: "0"
+      USE_LOCAL_LLM: "0"
+      PREWARM_ON_START: "1"
+      AGENT_VERSION: production
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      TMPDIR: /tmp/agent
+    tmpfs:
+      - /tmp/agent:size=64m,mode=1777
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+
+  # Point OTEL_EXPORTER_OTLP_ENDPOINT at Langfuse Cloud/self-host.
+  # Full Langfuse stack: see week3-observability/docker-compose.langfuse.yml
+  langfuse-note:
+    image: alpine:3.20
+    profiles: ["langfuse"]
+    command:
+      [
+        "sh",
+        "-c",
+        "echo Use Langfuse Cloud free tier or official compose; sleep infinity",
+      ]
+
+volumes:
+  pgdata:

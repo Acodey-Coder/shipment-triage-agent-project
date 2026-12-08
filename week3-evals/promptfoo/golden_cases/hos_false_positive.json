@@ -1,0 +1,12 @@
+{
+  "shipment_id": "SHP-RG-3002",
+  "carrier": "regional_ground",
+  "event_code": "XL",
+  "raw_payload": {},
+  "expected": {
+    "is_false_positive": false,
+    "recommended_action": "no_action",
+    "exception_type": "carrier_delay"
+  },
+  "label_notes": "Driver HOS rest break — legally mandated"
+}

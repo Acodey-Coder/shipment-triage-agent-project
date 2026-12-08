@@ -1,0 +1,117 @@
+name: deploy
+
+# CI → CD: after agent-ci succeeds on main/master, or manual promote.
+on:
+  workflow_run:
+    workflows: ["agent-ci"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "shadow | canary | full"
+        required: true
+        default: full
+
+concurrency:
+  group: railway-deploy-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.head_branch == 'main' ||
+        github.event.workflow_run.head_branch == 'master'))
+    runs-on: ubuntu-latest
+    outputs:
+      stage: ${{ steps.pick.outputs.stage }}
+    steps:
+      - id: pick
+        run: |
+          STAGE="${{ github.event.inputs.stage }}"
+          if [ -z "$STAGE" ]; then STAGE=full; fi
+          echo "stage=$STAGE" >> "$GITHUB_OUTPUT"
+
+  shadow:
+    needs: gate
+    if: needs.gate.outputs.stage == 'shadow' || needs.gate.outputs.stage == 'canary' || needs.gate.outputs.stage == 'full'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install pydantic
+          pip install -r week2-langgraph/requirements.txt || pip install langgraph pydantic
+      - name: Shadow compare (golden set prod vs candidate)
+        run: python week4-deploy/scripts/shadow_compare.py
+        env:
+          USE_LOCAL_LLM: "0"
+          USE_MEMORY_CHECKPOINTER: "1"
+
+  canary:
+    needs: [gate, shadow]
+    if: needs.gate.outputs.stage == 'canary' || needs.gate.outputs.stage == 'full'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Canary gate (documented)
+        run: |
+          echo "Canary: 1-5% stratified traffic (simulated in course lab)."
+          echo "Promotion evidence = shadow score + Week 3 eval suite from agent-ci."
+
+  full:
+    needs: [gate, shadow, canary]
+    if: needs.gate.outputs.stage == 'full'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Full rollout gate passed
+        run: echo "Full stage approved — deploying to Railway."
+
+  deploy-railway:
+    needs: [gate, shadow, canary, full]
+    if: needs.gate.outputs.stage == 'full'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: langgraph-api
+            dockerfile: week4-deploy/Dockerfile
+          - service: frontend
+            dockerfile: week2-ui/Dockerfile
+    concurrency:
+      group: railway-${{ matrix.service }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Require Railway token
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "::error::Missing GitHub secret RAILWAY_TOKEN. Create a Railway Project Token and add it under Repo → Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Deploy ${{ matrix.service }}
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          echo "Deploying service='${{ matrix.service }}' (Dockerfile path must be set on the Railway service to ${{ matrix.dockerfile }})"
+          railway up --service "${{ matrix.service }}" --ci

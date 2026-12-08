@@ -1,0 +1,16 @@
+.env
+.env.local
+*.pyc
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+logs/
+*.log
+.DS_Store
+graphify-out/.graphify_*
+graphify-out/cache/
+graphify-out/graph.html
+.graphify_python
+*.docx

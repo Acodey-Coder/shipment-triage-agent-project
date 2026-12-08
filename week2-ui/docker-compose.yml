@@ -1,0 +1,40 @@
+# Week 2 UI + Postgres (durable HITL)
+#   docker compose up -d --build
+#   open http://localhost:8765
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agentdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - week2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agentdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ui:
+    build:
+      context: ..
+      dockerfile: week2-ui/Dockerfile
+    ports:
+      - "8765:8765"
+    environment:
+      POSTGRES_URI: postgresql://agent:agent@postgres:5432/agentdb
+      USE_MEMORY_CHECKPOINTER: "0"
+      USE_LOCAL_LLM: "0"
+      HOST: "0.0.0.0"
+      PORT: "8765"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  week2_pgdata:

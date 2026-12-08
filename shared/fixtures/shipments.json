@@ -1,0 +1,225 @@
+{
+  "SHP-DHL-1001": {
+    "shipment_id": "SHP-DHL-1001",
+    "carrier": "dhl",
+    "origin": "DE",
+    "destination": "US",
+    "mode": "air",
+    "customer": "Acme Pharma",
+    "sla_hours": 72,
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-11-10T08:00:00Z",
+        "loc": "FRA"
+      },
+      {
+        "code": "AR",
+        "ts": "2026-11-10T14:00:00Z",
+        "loc": "JFK"
+      },
+      {
+        "code": "HE",
+        "ts": "2026-11-11T09:00:00Z",
+        "loc": "JFK",
+        "notes": "Held at customs \u2014 Veterans Day processing backlog"
+      }
+    ],
+    "cold_chain": false
+  },
+  "SHP-DHL-1002": {
+    "shipment_id": "SHP-DHL-1002",
+    "carrier": "dhl",
+    "origin": "CN",
+    "destination": "DE",
+    "mode": "air",
+    "customer": "Euro Parts GmbH",
+    "sla_hours": 96,
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-02-08T02:00:00Z",
+        "loc": "PVG"
+      },
+      {
+        "code": "HE",
+        "ts": "2026-02-09T10:00:00Z",
+        "loc": "FRA",
+        "notes": "Lunar New Year backlog \u2014 DHL HE often means holiday queue, not seizure"
+      }
+    ],
+    "cold_chain": false
+  },
+  "SHP-MAE-2001": {
+    "shipment_id": "SHP-MAE-2001",
+    "carrier": "maersk",
+    "origin": "SG",
+    "destination": "NL",
+    "mode": "ocean",
+    "customer": "North Sea Retail",
+    "sla_hours": 504,
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-10-01T00:00:00Z",
+        "loc": "SIN"
+      },
+      {
+        "code": "AR",
+        "ts": "2026-10-18T12:00:00Z",
+        "loc": "RTM"
+      },
+      {
+        "code": "XL",
+        "ts": "2026-10-20T08:00:00Z",
+        "loc": "RTM",
+        "notes": "Vessel delayed 48h due to port congestion"
+      }
+    ],
+    "cold_chain": false,
+    "vessel": "MAERSK SEALAND"
+  },
+  "SHP-MAE-2002": {
+    "shipment_id": "SHP-MAE-2002",
+    "carrier": "maersk",
+    "origin": "BR",
+    "destination": "BE",
+    "mode": "ocean",
+    "customer": "ColdChain Foods",
+    "sla_hours": 600,
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-11-01T00:00:00Z",
+        "loc": "SSZ"
+      },
+      {
+        "code": "AD",
+        "ts": "2026-11-12T06:00:00Z",
+        "loc": "ATL",
+        "notes": "ETA slipped 36h"
+      },
+      {
+        "code": "IOT",
+        "ts": "2026-11-12T07:00:00Z",
+        "loc": "ATL",
+        "notes": "Reefer temp 8.2C (limit 2-6C)",
+        "temp_c": 8.2
+      }
+    ],
+    "cold_chain": true,
+    "temp_min_c": 2,
+    "temp_max_c": 6
+  },
+  "SHP-RG-3001": {
+    "shipment_id": "SHP-RG-3001",
+    "carrier": "regional_ground",
+    "origin": "US-TX",
+    "destination": "US-CA",
+    "mode": "ground",
+    "customer": "West Coast Retail",
+    "sla_hours": 48,
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-11-14T06:00:00Z",
+        "loc": "DFW"
+      },
+      {
+        "code": "AR",
+        "ts": "2026-11-15T18:00:00Z",
+        "loc": "PHX"
+      }
+    ],
+    "cold_chain": false,
+    "last_expected_scan_by": "2026-11-16T12:00:00Z"
+  },
+  "SHP-RG-3002": {
+    "shipment_id": "SHP-RG-3002",
+    "carrier": "regional_ground",
+    "origin": "US-IL",
+    "destination": "US-NY",
+    "mode": "ground",
+    "customer": "Metro Distributors",
+    "sla_hours": 36,
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-11-15T08:00:00Z",
+        "loc": "ORD"
+      },
+      {
+        "code": "XL",
+        "ts": "2026-11-15T14:00:00Z",
+        "loc": "I-80",
+        "notes": "Driver HOS rest break \u2014 legally mandated"
+      },
+      {
+        "code": "AR",
+        "ts": "2026-11-16T02:00:00Z",
+        "loc": "CLE"
+      }
+    ],
+    "cold_chain": false
+  },
+  "SHP-DHL-CASCADE": {
+    "shipment_id": "SHP-DHL-CASCADE",
+    "carrier": "dhl",
+    "origin": "UK",
+    "destination": "US",
+    "mode": "air",
+    "customer": "Cascade Test Co",
+    "sla_hours": 72,
+    "prior_action": "recommend_reroute",
+    "prior_action_ts": "2026-11-14T10:00:00Z",
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-11-13T08:00:00Z",
+        "loc": "LHR"
+      },
+      {
+        "code": "XL",
+        "ts": "2026-11-14T09:00:00Z",
+        "loc": "LHR",
+        "notes": "Original delay signal"
+      },
+      {
+        "code": "RT",
+        "ts": "2026-11-14T11:00:00Z",
+        "loc": "LHR",
+        "notes": "Rerouted via AMS after prior agent recommend_reroute"
+      },
+      {
+        "code": "XL",
+        "ts": "2026-11-15T08:00:00Z",
+        "loc": "AMS",
+        "notes": "Scan gap after reroute \u2014 looks like new exception but is downstream of prior reroute"
+      }
+    ],
+    "cold_chain": false
+  },
+  "SHP-DHL-AMBIG": {
+    "shipment_id": "SHP-DHL-AMBIG",
+    "carrier": "dhl",
+    "origin": "DE",
+    "destination": "US",
+    "mode": "air",
+    "customer": "Ambiguous Corp",
+    "sla_hours": 72,
+    "scans": [
+      {
+        "code": "PU",
+        "ts": "2026-11-10T08:00:00Z",
+        "loc": "FRA"
+      },
+      {
+        "code": "AD",
+        "ts": "2026-11-12T09:00:00Z",
+        "loc": "JFK",
+        "notes": "ETA updated \u2014 reason unclear"
+      }
+    ],
+    "cold_chain": false
+  }
+}
