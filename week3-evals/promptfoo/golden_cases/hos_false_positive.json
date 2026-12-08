@@ -4,7 +4,7 @@
   "event_code": "XL",
   "raw_payload": {},
   "expected": {
-    "is_false_positive": false,
+    "is_false_positive": true,
     "recommended_action": "no_action",
     "exception_type": "carrier_delay"
   },
