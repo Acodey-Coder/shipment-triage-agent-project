@@ -74,22 +74,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Full rollout gate passed
-        run: echo "Full stage approved — deploying to Railway."
+        run: echo "Full stage approved — deploying single Railway service 'web'."
 
   deploy-railway:
     needs: [gate, shadow, canary, full]
     if: needs.gate.outputs.stage == 'full'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - service: langgraph-api
-            dockerfile: week4-deploy/Dockerfile
-          - service: frontend
-            dockerfile: week2-ui/Dockerfile
     concurrency:
-      group: railway-${{ matrix.service }}
+      group: railway-web
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
@@ -102,16 +94,14 @@ jobs:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
           if [ -z "$RAILWAY_TOKEN" ]; then
-            echo "::error::Missing GitHub secret RAILWAY_TOKEN. Create a Railway Project Token and add it under Repo → Settings → Secrets and variables → Actions."
+            echo "::error::Missing GitHub secret RAILWAY_TOKEN."
             exit 1
           fi
 
       - name: Install Railway CLI
         run: npm install -g @railway/cli
 
-      - name: Deploy ${{ matrix.service }}
+      - name: Deploy web (UI + LangGraph)
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: |
-          echo "Deploying service='${{ matrix.service }}' (Dockerfile path must be set on the Railway service to ${{ matrix.dockerfile }})"
-          railway up --service "${{ matrix.service }}" --ci
+        run: railway up --service web --ci
